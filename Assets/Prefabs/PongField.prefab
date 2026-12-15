@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4270598377818381433
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8897769357207117504}
+  - component: {fileID: 2253348004663516439}
+  m_Layer: 0
+  m_Name: PongField
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8897769357207117504
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4270598377818381433}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2253348004663516439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4270598377818381433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51058aef03caea944bda9c013414d0bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PongField
+  paddlePrefab: {fileID: 4113747916891073536, guid: 17e47267cbf47724c9c9411663d2fe83, type: 3}
+  ballPrefab: {fileID: 8401581022826778275, guid: c99bba975a10ce142a62a413849516d5, type: 3}
+  halfHeight: 0.8
+  aiPaddleZ: 0.05
+  hitDistance: 1
+  distanceRange: {x: 1.2, y: 4}
+  showPlayerPaddle: 0
+  startSpeed: 1.5
+  speedUpPerHit: 1.05
+  maxSpeed: 6
+  spin: 0.8
+  serveDelay: 1.5
+  aiSpeed: 1.2
+  followSpeed: 2

@@ -1,4 +1,4 @@
-// initially disabled
+// enabled by Game.cs
 
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
@@ -8,41 +8,46 @@ public class ImageHandler : MonoBehaviour
 {
 	public ARTrackedImage TrackedImage { get; private set; }
 
-	private ARTrackedImageManager ImageManager;
-	private Game Game;
+	private ARTrackedImageManager imageManager;
+	private Game game;
 
-	private void Start()
+	private void Awake()
 	{
-		Game = GetComponent<Game>();
-		ImageManager = GetComponent<ARTrackedImageManager>();
+		game = GetComponent<Game>();
+		imageManager = GetComponent<ARTrackedImageManager>();
 	}
 
 	private void OnEnable()
 	{
-		ImageManager.trackablesChanged.AddListener(OnImageChanged);
+		imageManager.trackablesChanged.AddListener(OnImageChanged);
+
+		// events only fire on changes, so pick up an image that is already tracked (e.g. when restarting after a miss)
+		foreach (var image in imageManager.trackables) Evaluate(image);
 	}
 
 	private void OnDisable()
 	{
-		ImageManager.trackablesChanged.RemoveListener(OnImageChanged);
+		imageManager.trackablesChanged.RemoveListener(OnImageChanged);
+
 		TrackedImage = null;
 	}
 
 	private void OnImageChanged(ARTrackablesChangedEventArgs<ARTrackedImage> eventArgs)
 	{
-		// assume only one image to track; also we don't really need .added
-		foreach (var image in eventArgs.updated)
+		// assume only one image to track
+		foreach (var image in eventArgs.added) Evaluate(image);
+		foreach (var image in eventArgs.updated) Evaluate(image);
+
+		foreach (var _ in eventArgs.removed)
 		{
-			if (image.trackingState == TrackingState.Tracking)
-			{
-				Debug.Log("i am aready");
-				Game.readyEvent(this, true);
-			}
-			else
-			{
-				Debug.Log("NOT READY. WARNING!");
-				Game.readyEvent(this, false);
-			}
+			TrackedImage = null;
+			game.readyEvent?.Invoke(this, false);
 		}
+	}
+
+	private void Evaluate(ARTrackedImage image)
+	{
+		TrackedImage = image;
+		game.readyEvent?.Invoke(this, image.trackingState == TrackingState.Tracking);
 	}
 }

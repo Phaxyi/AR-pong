@@ -12,23 +12,24 @@ public class Game : MonoBehaviour
 	public int Hits { get; private set; } = 0;
 	public float StartTime { get; private set; } = 0;
 
-	[SerializeField] private GameObject paddlePrefab;
+	[SerializeField] private PongField fieldPrefab;
+	private PongField pongField;
 	private ImageHandler imageHandler;
 	private readonly Dictionary<MonoBehaviour, bool> readyStates = new();
 	private Action<MonoBehaviour, bool> readyChanged;
 	
-	private void Start()
+	private void Awake()
 	{
 		imageHandler = GetComponent<ImageHandler>();
 		readyStates.Add(imageHandler, false);
-
-		PrepareGame();
 	}
 
-	public void PrepareGame()
-	{
-		foreach (var script in readyStates.Keys) script.enabled = true;
+	private void Start() => PrepareGame();
 
+	public void AddHit() => Hits++;
+
+	private void PrepareGame()
+	{
 		readyChanged = (script, isReady) =>
 		{
 			if (readyStates[script] == isReady) return;
@@ -48,9 +49,10 @@ public class Game : MonoBehaviour
 		};
 
 		readyEvent += readyChanged;
+		foreach (var pair in readyStates) pair.Key.enabled = true;
 	}
 
-	public void StartGame()
+	private void StartGame()
 	{
 		if (Running) return;
 		Running = true;
@@ -58,7 +60,8 @@ public class Game : MonoBehaviour
 		Hits = 0;
 		StartTime = Time.time;
 
-		Instantiate(paddlePrefab, imageHandler.TrackedImage.transform);
+		pongField = Instantiate(fieldPrefab);
+		pongField.Begin(imageHandler.TrackedImage.transform, Camera.main);
 	}
 
 	public void PauseGame(bool pausing, bool autoPause)
@@ -69,12 +72,23 @@ public class Game : MonoBehaviour
 		// TODO: show buffer ui for autopause
 	}
 
-	public void StopGame()
+	public void GameResult(bool isWin)
+	{
+		Debug.Log(isWin ? "You win" : "You lose");
+
+		StopGame();
+		PrepareGame();
+	}
+
+	private void StopGame()
 	{
 		if (!Running) return;
 		Running = Paused = false;
-		
-		foreach (var script in readyStates.Keys)
+
+		Destroy(pongField.gameObject);
+		pongField = null;
+
+		foreach (var script in readyStates.Keys.ToList())
 		{
 			script.enabled = false;
 			readyStates[script] = false;

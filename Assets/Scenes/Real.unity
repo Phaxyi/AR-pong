@@ -258,6 +258,7 @@ GameObject:
   - component: {fileID: 325093195}
   - component: {fileID: 325093194}
   - component: {fileID: 325093191}
+  - component: {fileID: 325093198}
   - component: {fileID: 325093197}
   m_Layer: 0
   m_Name: XR Origin
@@ -338,13 +339,24 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 325093190}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e556eb3b99596a749849062c66edd2da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DoStuff
-  prefab: {fileID: 2806905875861189758, guid: c99bba975a10ce142a62a413849516d5, type: 3}
-  imageManager: {fileID: 325093191}
+--- !u!114 &325093198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 325093190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74af9909e9fba2b47b36b6b9cb414378, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game
+  fieldPrefab: {fileID: 2253348004663516439, guid: 63ab5f47f4b415e40b6a8d0b02d62fda, type: 3}
 --- !u!1 &379130883
 GameObject:
   m_ObjectHideFlags: 0
