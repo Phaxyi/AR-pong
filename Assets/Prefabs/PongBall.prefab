@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5940676179265653912}
   - component: {fileID: 7252875634123467707}
   - component: {fileID: 7061683990941614392}
+  - component: {fileID: 8401581022826778275}
   m_Layer: 0
   m_Name: PongBall
   m_TagString: Untagged
@@ -112,3 +113,15 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &8401581022826778275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4403287689589499691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f73b75b3f0a16542826514ba5c0381d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PongBall

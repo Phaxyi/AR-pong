@@ -1,46 +1,47 @@
+// initially disabled
+
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
-public class DoStuff : MonoBehaviour
+public class ImageHandler : MonoBehaviour
 {
-	public bool ready { get; private set; } = false;
-	
-	[SerializeField] private GameObject prefab;
-	[SerializeField] private ARTrackedImageManager imageManager;
+	public ARTrackedImage TrackedImage { get; private set; }
+
+	private ARTrackedImageManager ImageManager;
+	private Game Game;
+
+	private void Start()
+	{
+		Game = GetComponent<Game>();
+		ImageManager = GetComponent<ARTrackedImageManager>();
+	}
 
 	private void OnEnable()
 	{
-		imageManager.trackablesChanged.AddListener(OnImageChanged);
+		ImageManager.trackablesChanged.AddListener(OnImageChanged);
 	}
 
 	private void OnDisable()
 	{
-		if (imageManager == null) return;
-		imageManager.trackablesChanged.RemoveListener(OnImageChanged);
+		ImageManager.trackablesChanged.RemoveListener(OnImageChanged);
+		TrackedImage = null;
 	}
 
 	private void OnImageChanged(ARTrackablesChangedEventArgs<ARTrackedImage> eventArgs)
 	{
-		if (eventArgs.added[0])
+		// assume only one image to track; also we don't really need .added
+		foreach (var image in eventArgs.updated)
 		{
-			ARTrackedImage image = eventArgs.added[0];
-			Instantiate(prefab, image.transform);
-
-			Debug.Log("created: " + image.name);
-		}
-		else if (eventArgs.updated[0])
-		{
-			ARTrackedImage image = eventArgs.updated[0];
 			if (image.trackingState == TrackingState.Tracking)
 			{
 				Debug.Log("i am aready");
-				ready = true;
+				Game.readyEvent(this, true);
 			}
 			else
 			{
 				Debug.Log("NOT READY. WARNING!");
-				ready = false;
+				Game.readyEvent(this, false);
 			}
 		}
 	}
