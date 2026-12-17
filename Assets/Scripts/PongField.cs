@@ -10,21 +10,21 @@ public class PongField : MonoBehaviour
 	[SerializeField] private AudioClip hitClip;
 	[SerializeField] private AudioClip bounceClip;
 
-	[Header("Floor and false ceiling")]
+	[Header("Floor & false ceiling")]
 	[SerializeField] private float ceilingHeight = 2.2f;  // false ceiling this far above the detected floor (m): the real one is out of reach
 	[SerializeField] private float ceilingWidth = 4f;     // width of the glowing ceiling marker (m)
 	[SerializeField] private Transform ceilingMarker;      // shiny quad placed at the false ceiling
 
-	[SerializeField] private Vector2 allowedCamDist = new(1.5f, 2.5f); 	// allowed camera distance from the wall
 
 	// Paddle split into segments, bottom to top. The segment hit fixes the outgoing angle (degrees off straight-back),
 	// whatever the incoming angle was. Centre segments return straight back. Angle values are my approximation.
-	[Header("Arcade return (original Pong)")]
+	[Header("Pong")]
+	[SerializeField] private Vector2 allowedCamDist = new(1.5f, 2.5f); 	// allowed camera distance from the wall TODO: mark this
 	[SerializeField] private float[] segmentAngles = { -60f, -40f, -20f, 0f, 0f, 20f, 40f, 60f };
 	[SerializeField] private int[] speedUpHits = { 4, 12 };  	// volleys where the arcade sped the ball up
 	[SerializeField] private float speedUpFactor = 1.3f;     	// speed multiplier at each of those volleys
 	[SerializeField] private float angleBoost = 1.15f;        	// return angles also widen at those volleys
-	[SerializeField] private float hitSpeedUp = 0.05f;
+	[SerializeField] private float hitSpeedUp = 0.075f;
 	[SerializeField] private float hitOffset = 0.2f;
 	[SerializeField] private float AISpeed = 1.2f;
 	[SerializeField, Range(0f, 1f)] private float AIAimError = 0.8f;   // AI aims off the ball by up to this fraction of its paddle half-height
@@ -37,11 +37,11 @@ public class PongField : MonoBehaviour
 	
 	private PongBall ball;
 	private float serveTimer;
-	private float currBallSpeed = 1f;
+	private float currBallSpeed = 1.5f;
 	private float angleScale = 1f;
 	private FloorDetector floorDetector;
-	private float floorY, ceilingY;   // in field space: y = 0 is the poster's centre
-	private float AIAimOffset;   // current AI aim error, re-rolled after each player return (not every frame)
+	private float floorY, ceilingY;   	// in field space: y = 0 is the poster's centre
+	private float AIAimOffset;   		// current AI aim error, re-rolled after each player return (not every frame)
 
 	private void Awake()
 	{
