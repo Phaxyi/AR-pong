@@ -15,20 +15,19 @@ public class PongField : MonoBehaviour
 	[SerializeField] private float ceilingWidth = 4f;     // width of the glowing ceiling marker (m)
 	[SerializeField] private Transform ceilingMarker;      // shiny quad placed at the false ceiling
 
-
 	// Paddle split into segments, bottom to top. The segment hit fixes the outgoing angle (degrees off straight-back),
 	// whatever the incoming angle was. Centre segments return straight back. Angle values are my approximation.
 	[Header("Pong")]
-	[SerializeField] private Vector2 allowedCamDist = new(1.5f, 2.5f); 	// allowed camera distance from the wall TODO: mark this
+	[SerializeField] private Vector2 allowedCamDist = new(1.5f, 2.5f);
 	[SerializeField] private float[] segmentAngles = { -60f, -40f, -20f, 0f, 0f, 20f, 40f, 60f };
 	[SerializeField] private int[] speedUpHits = { 4, 12 };  	// volleys where the arcade sped the ball up
 	[SerializeField] private float speedUpFactor = 1.3f;     	// speed multiplier at each of those volleys
 	[SerializeField] private float angleBoost = 1.15f;        	// return angles also widen at those volleys
 	[SerializeField] private float hitSpeedUp = 0.075f;
-	[SerializeField] private float hitOffset = 0.2f;
 	[SerializeField] private float AISpeed = 1.2f;
 	[SerializeField, Range(0f, 1f)] private float AIAimError = 0.8f;   // AI aims off the ball by up to this fraction of its paddle half-height
-	[SerializeField] private float followSpeed = 2f;      		// ball/paddles drift sideways to follow the player
+	[SerializeField] private float hitOffset = 0.4f;
+	[SerializeField] private float followSpeed = 2f;
 
 	private Game game;
 	private Transform camTrans;
@@ -116,10 +115,12 @@ public class PongField : MonoBehaviour
 	private void FirstServe()
 	{
 		float playerX = field.InverseTransformPoint(camTrans.position).x;
+		Vector3 ballPos = new Vector3(playerX, (floorY + ceilingY) * 0.5f, Paddle.Thickness + ball.Radius);
 
-		ball.transform.localPosition = new Vector3(playerX, (floorY + ceilingY) * 0.5f, Paddle.Thickness + ball.Radius + hitOffset);
-		ball.Velocity = new Vector3(0f, Random.Range(-0.4f, 0.4f), 1f).normalized * currBallSpeed;
 		serveTimer = 1.5f;
+		ball.transform.localPosition = ballPos;
+		ball.Velocity = new Vector3(0f, Random.Range(-0.4f, 0.4f), 1f).normalized * currBallSpeed;
+		AIPaddle.transform.localPosition = new Vector3(ballPos.x, ballPos.y, Paddle.Thickness * 0.5f);
 	}
 
 	private void Update()
@@ -127,19 +128,22 @@ public class PongField : MonoBehaviour
 		if (!game.Running) return;
 
 		float deltaTime = Time.deltaTime;
-		Vector3 cameraPos = field.InverseTransformPoint(camTrans.position); // camera in field space
+		Vector3 cameraPos = field.InverseTransformPoint(camTrans.position);
 
-		// too near/far: hide the ball and hold everything until the player steps back into range
-		bool inRange = cameraPos.z >= allowedCamDist.x && cameraPos.z <= allowedCamDist.y;
-		if (!inRange != game.Paused) game.PauseGame(!inRange);
+		// check player is within range, pauses otherwise
+		bool tooClose = cameraPos.z < allowedCamDist.x;
+		bool inRange = !tooClose && cameraPos.z <= allowedCamDist.y;
+		if (!inRange != game.Paused) game.PauseGame(!inRange, null, tooClose ? "too close to wall!" : "too far from wall!");
 
-		if (!inRange) return;
+		if (game.Paused) return;
+
+		float hitPlaneZ = cameraPos.z - hitOffset;
 
 		Vector3 ballPos = ball.transform.localPosition;
 		ballPos.x = Mathf.MoveTowards(ballPos.x, cameraPos.x, followSpeed * deltaTime);
 
 		float playerY = Mathf.Clamp(cameraPos.y, floorY + Paddle.HalfHeight, ceilingY - Paddle.HalfHeight);
-		MovePaddles(ballPos, playerY, cameraPos.z, deltaTime);
+		MovePaddles(ballPos, playerY, hitPlaneZ, deltaTime);
 
 		if (serveTimer > 0f)
 		{
@@ -154,9 +158,9 @@ public class PongField : MonoBehaviour
 		BounceVertical(ref ballPos, ref ballVelocity);
 		BounceAI(ref ballPos, ref ballVelocity);
 
-		// try plaer hit
-		bool reachedPlayer = ballVelocity.z > 0f && ballPos.z + ball.Radius >= cameraPos.z + 0.1f;
-		if (reachedPlayer && !TryReturnBall(ref ballPos, ref ballVelocity, playerY, cameraPos.z))
+		// try player hit
+		bool reachedPlayer = ballVelocity.z > 0f && ballPos.z + ball.Radius >= hitPlaneZ;
+		if (reachedPlayer && !TryReturnBall(ref ballPos, ref ballVelocity, playerY))
 		{
 			Stop();
 			return;
@@ -214,7 +218,7 @@ public class PongField : MonoBehaviour
 	}
 
 	// Called once the ball reaches the player's plane. Returns false if the player missed.
-	private bool TryReturnBall(ref Vector3 ballPos, ref Vector3 ballVel, float playerY, float hitPlaneZ)
+	private bool TryReturnBall(ref Vector3 ballPos, ref Vector3 ballVel, float playerY)
 	{
 		float hitOffset = ballPos.y - playerY; // how far off the paddle's centre the ball landed
 		if (Mathf.Abs(hitOffset) > Paddle.HalfHeight + ball.Radius) return false;
@@ -230,8 +234,8 @@ public class PongField : MonoBehaviour
 		}
 		currBallSpeed = Mathf.Min(currBallSpeed + hitSpeedUp, 6);
 
+		// no position snap: the ball turns around where it is, so it never jumps (and never ends up nearer the camera than it was)
 		ballVel = SegmentReturn(hitOffset, -1f);
-		ballPos.z = hitPlaneZ - ball.Radius;
 		return true;
 	}
 

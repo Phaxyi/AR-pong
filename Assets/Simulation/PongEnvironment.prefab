@@ -1203,11 +1203,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_CameraStartingPose:
-    position: {x: -0.75, y: 0.5, z: -1.2500004}
+    position: {x: -0.75, y: 1, z: -1.2500004}
     rotation: {x: 0, y: 0.6456576, z: 0, w: 0.76362705}
   m_CameraMovementBounds:
     m_Center: {x: 0, y: 2, z: 0}
-    m_Extent: {x: 1.3000004, y: 2, z: 1.2500005}
+    m_Extent: {x: 1.3000004, y: 1.8, z: 1.2500005}
   m_DefaultViewPose:
     position: {x: 0, y: 1.0609863, z: -1.5}
     rotation: {x: -0.16100603, y: 0.1567927, z: -0.025916385, w: -0.97407466}
