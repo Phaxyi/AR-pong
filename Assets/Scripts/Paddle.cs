@@ -2,11 +2,11 @@ using UnityEngine;
 
 public class Paddle : MonoBehaviour
 {
-	public float HalfHeight => transform.localScale.y * 0.5f;
-	public float Thickness => transform.localScale.z;
+	public static float HalfHeight = 0.3f;
+	public static float Thickness = 0.05f;
 
-	public void SetVisible(bool visible)
+	private void Start()
 	{
-		foreach (var child in GetComponentsInChildren<Renderer>()) child.enabled = visible;
+		transform.localScale = new(transform.localScale.x, HalfHeight * 2f, Thickness);
 	}
 }

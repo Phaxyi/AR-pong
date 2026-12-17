@@ -28,7 +28,6 @@ public class ImageHandler : MonoBehaviour
 	private void OnDisable()
 	{
 		imageManager.trackablesChanged.RemoveListener(OnImageChanged);
-
 		TrackedImage = null;
 	}
 

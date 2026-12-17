@@ -1,3 +1,4 @@
+// TODO: delay when starting game (countdown 3 2 1)
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,25 +9,40 @@ public class Game : MonoBehaviour
 	public Action<MonoBehaviour, bool> readyEvent;
 
 	public bool Running { get; private set; } = false;
-	public bool Paused { get; private set; } = false;
+	public bool Paused { get; private set; } = true;
 	public int Hits { get; private set; } = 0;
 	public float StartTime { get; private set; } = 0;
 
-	[SerializeField] private PongField fieldPrefab;
+	[SerializeField] private AudioClip startClip; 
+	[SerializeField] private AudioClip pauseClip; 
+	[SerializeField] private AudioClip gameOverClip; 
+
 	private PongField pongField;
 	private ImageHandler imageHandler;
+	private FloorDetector floorDetector;
 	private readonly Dictionary<MonoBehaviour, bool> readyStates = new();
 	private Action<MonoBehaviour, bool> readyChanged;
+	private AudioSource audioSource;
 	
 	private void Awake()
 	{
 		imageHandler = GetComponent<ImageHandler>();
+		pongField = GetComponent<PongField>();
+		audioSource = GetComponent<AudioSource>();
+
+		floorDetector = GetComponent<FloorDetector>();
+
 		readyStates.Add(imageHandler, false);
+		readyStates.Add(floorDetector, false);
 	}
 
 	private void Start() => PrepareGame();
 
-	public void AddHit() => Hits++;
+	public void BallHit(bool plrHit)
+	{
+		if (!plrHit) return;
+		Hits++;
+	}
 
 	private void PrepareGame()
 	{
@@ -49,44 +65,37 @@ public class Game : MonoBehaviour
 		};
 
 		readyEvent += readyChanged;
-		foreach (var pair in readyStates) pair.Key.enabled = true;
+		foreach (var script in readyStates.Keys.ToList()) script.enabled = true;
 	}
 
 	private void StartGame()
 	{
 		if (Running) return;
 		Running = true;
+		audioSource.PlayOneShot(startClip);
 
 		Hits = 0;
 		StartTime = Time.time;
 
-		pongField = Instantiate(fieldPrefab);
 		pongField.Begin(imageHandler.TrackedImage.transform, Camera.main);
 	}
 
-	public void PauseGame(bool pausing, bool autoPause)
+	public void PauseGame(bool pausing, bool? autoPause = null)
 	{
 		if (!Running) return;
 		Paused = pausing;
+		audioSource.PlayOneShot(pauseClip);
+
+		Debug.Log("paused: " + pausing);
 
 		// TODO: show buffer ui for autopause
 	}
 
-	public void GameResult(bool isWin)
-	{
-		Debug.Log(isWin ? "You win" : "You lose");
-
-		StopGame();
-		PrepareGame();
-	}
-
-	private void StopGame()
+	public void StopGame()
 	{
 		if (!Running) return;
 		Running = Paused = false;
-
-		Destroy(pongField.gameObject);
-		pongField = null;
+		audioSource.PlayOneShot(gameOverClip);
 
 		foreach (var script in readyStates.Keys.ToList())
 		{
@@ -96,5 +105,7 @@ public class Game : MonoBehaviour
 
 		readyEvent -= readyChanged;
 		readyChanged = null;
+
+		PrepareGame();
 	}
 }
