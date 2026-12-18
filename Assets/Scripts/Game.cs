@@ -1,4 +1,3 @@
-// TODO: delay when starting game (countdown 3 2 1)
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -50,7 +49,6 @@ public class Game : MonoBehaviour
 
 	private void PrepareGame()
 	{
-		UI.UpdateHits(0);
 		UI.UpdateStatus("focus on pong image!");
 
 		readyChanged = (script, isReady) =>
@@ -80,7 +78,7 @@ public class Game : MonoBehaviour
 		for (int i = 3; i > 0; i--)
 		{
 			UI.UpdateStatus("countdown — " + i);
-			yield return new WaitForSeconds(0.5f);
+			yield return new WaitForSeconds(0.75f);
 		}
 
 		UI.UpdateStatus("");
@@ -90,8 +88,10 @@ public class Game : MonoBehaviour
 	private void StartGame()
 	{
 		if (Running) return;
+
 		Running = true;
 		audioSource.PlayOneShot(startClip);
+		UI.GameStateChanged(true);
 
 		Hits = 0;
 		StartTime = Time.time;
@@ -102,19 +102,19 @@ public class Game : MonoBehaviour
 	public void PauseGame(bool pausing, bool? autoPause = null, string pauseReason = "")
 	{
 		if (!Running) return;
+
 		Paused = pausing;
 		audioSource.PlayOneShot(pauseClip);
-
 		UI.UpdateStatus(pausing ? "paused" + (pauseReason == "" ? "" : ": " + pauseReason) : "");
-
-		// TODO: show buffer ui
 	}
 
 	public void StopGame()
 	{
 		if (!Running) return;
+
 		Running = Paused = false;
 		audioSource.PlayOneShot(gameOverClip);
+		UI.GameStateChanged(false);
 
 		foreach (var script in readyStates.Keys.ToList())
 		{

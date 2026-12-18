@@ -542,6 +542,7 @@ GameObject:
   - component: {fileID: 325093200}
   - component: {fileID: 325093202}
   - component: {fileID: 325093201}
+  - component: {fileID: 325093203}
   m_Layer: 0
   m_Name: XR Origin
   m_TagString: Untagged
@@ -806,6 +807,23 @@ MonoBehaviour:
       m_Calls: []
   m_PlanePrefab: {fileID: 0}
   m_DetectionMode: 1
+--- !u!114 &325093203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 325093190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c476a9ac0f8d4be4997787bb3b2f8756, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightEstimator
+  directionalLight: {fileID: 238892230}
+  brightnessScale: 2
+  intensityRange: {x: 0.2, y: 2}
+  lumensPerIntensity: 2500
+  smoothing: 6
 --- !u!1 &379130883
 GameObject:
   m_ObjectHideFlags: 0
@@ -1281,7 +1299,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: -876546973899608171, guid: 1835045c86c0fc74a828f6216695fa10, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

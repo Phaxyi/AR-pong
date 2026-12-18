@@ -21,7 +21,7 @@ public class PongField : MonoBehaviour
 	[SerializeField] private Vector2 allowedCamDist = new(1.5f, 2.5f);
 	[SerializeField] private float[] segmentAngles = { -60f, -40f, -20f, 0f, 0f, 20f, 40f, 60f };
 	[SerializeField] private int[] speedUpHits = { 4, 12 };  	// volleys where the arcade sped the ball up
-	[SerializeField] private float speedUpFactor = 1.3f;     	// speed multiplier at each of those volleys
+	[SerializeField] private float speedUpFactor = 1.3f;     	// speed multiplier at each of those volwleys
 	[SerializeField] private float angleBoost = 1.15f;        	// return angles also widen at those volleys
 	[SerializeField] private float hitSpeedUp = 0.075f;
 	[SerializeField] private float AISpeed = 1.2f;
