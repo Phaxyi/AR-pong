@@ -27,19 +27,19 @@ public class Game : MonoBehaviour
 
 	private void Awake()
 	{
-		imageHandler = GetComponent<ImageHandler>();
 		pongField = GetComponent<PongField>();
 		audioSource = GetComponent<AudioSource>();
-		floorDetector = GetComponent<FloorDetector>();
 		UI = GameObject.Find("/Canvas").GetComponent<UI>();
 
+		imageHandler = GetComponent<ImageHandler>();
+		floorDetector = GetComponent<FloorDetector>();
 		readyStates.Add(imageHandler, false);
 		readyStates.Add(floorDetector, false);
 	}
 
 	private IEnumerator Start()
 	{
-		UI.GameStateChanged(false); // init
+		UI.UpdatePlaying(false); // init
 		yield return UI.PlayIntro();
 		PrepareGame();
 	}
@@ -70,6 +70,7 @@ public class Game : MonoBehaviour
 			else if (Running)
 			{
 				// technically don't need to pause since field saves the pose beforehand
+				// ( image is persistent and doesn't move )
 				// PauseGame(!allReady, true, UI.FOCUS_STATUS);
 			}
 		};
@@ -96,7 +97,7 @@ public class Game : MonoBehaviour
 
 		Running = true;
 		audioSource.PlayOneShot(startClip);
-		UI.GameStateChanged(true);
+		UI.UpdatePlaying(true);
 
 		Hits = 0;
 		StartTime = Time.time;
@@ -119,7 +120,7 @@ public class Game : MonoBehaviour
 
 		Running = Paused = false;
 		audioSource.PlayOneShot(gameOverClip);
-		UI.GameStateChanged(false);
+		UI.UpdatePlaying(false);
 
 		foreach (var script in readyStates.Keys.ToList())
 		{

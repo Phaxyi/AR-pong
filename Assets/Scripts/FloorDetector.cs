@@ -1,24 +1,24 @@
-// initially disabled; Game.PrepareGame enables it (same pattern as ImageHandler)
-
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
-// Finds the floor height from AR plane detection. It counts as a "ready" script, so Game waits until a floor is known.
+/// <summary>
+/// Claude. Finds the floor height from AR plane detection.
+/// Enabled by Game.cs
+/// </summary>
 public class FloorDetector : MonoBehaviour
 {
-	public float FloorY { get; private set; }   // world height of the floor
+	public float FloorWorldY { get; private set; }
 	public bool Found { get; private set; }
 
-	[SerializeField] private float fallbackAfterSeconds = 10f;  // no floor plane by then: assume one
-	[SerializeField] private float assumedPhoneHeight = 1.3f;   // ...this far below the phone
+	[SerializeField] private float fallbackAfterSeconds = 10f;
+	[SerializeField] private float fallbackHeight = 1.3f;
 
 	private ARPlaneManager planeManager;
 	private Game game;
 	private float enabledAt;
 	private float nextCheck;
 
-	// Awake, not Start: Game enables this component before Start would run
 	private void Awake()
 	{
 		game = GetComponent<Game>();
@@ -29,7 +29,7 @@ public class FloorDetector : MonoBehaviour
 	{
 		enabledAt = Time.time;
 
-		// restarting after a miss: the floor is already known, so report it straight away
+		// floor is already known upon restarting game
 		if (Found) game.readyEvent?.Invoke(this, true);
 	}
 
@@ -40,13 +40,13 @@ public class FloorDetector : MonoBehaviour
 
 		if (TryFindFloor(out float floorY))
 		{
-			FloorY = floorY;
+			FloorWorldY = floorY;
 			ReportFound();
 		}
 		else if (!Found && Time.time - enabledAt > fallbackAfterSeconds)
 		{
-			FloorY = Camera.main.transform.position.y - assumedPhoneHeight;
-			Debug.LogWarning("No floor plane detected; assuming the floor is " + assumedPhoneHeight + " m below the phone.");
+			FloorWorldY = Camera.main.transform.position.y - fallbackHeight;
+			Debug.LogWarning("No floor plane detected; assuming the floor is " + fallbackHeight + " m below the phone.");
 			ReportFound();
 		}
 	}
@@ -70,7 +70,8 @@ public class FloorDetector : MonoBehaviour
 			bool classified = plane.classifications.HasFlag(PlaneClassifications.Floor);
 			float planeY = plane.transform.position.y;
 
-			// a plane classified as floor beats an unclassified one; otherwise the lowest upward-facing plane wins
+			// a plane classified as floor beats an unclassified one,
+			// otherwise the lowest upward-facing plane wins
 			if (classified && !foundClassified)
 			{
 				floorY = planeY;

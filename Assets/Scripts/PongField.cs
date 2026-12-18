@@ -1,8 +1,9 @@
-// Claude
 using UnityEngine;
 
-// The play space, in the tracked image's frame: origin = image centre,
-// x = right, y = up (world up), z = out of the wall towards the player.
+/// <summary>
+/// Main gameplay script controlling paddles and ball.
+/// Claude, mostly to tank matching the original Pong, though I did edit several functions
+/// </summary>
 public class PongField : MonoBehaviour
 {
 	[SerializeField] private PongBall ballPrefab;
@@ -10,10 +11,10 @@ public class PongField : MonoBehaviour
 	[SerializeField] private AudioClip hitClip;
 	[SerializeField] private AudioClip bounceClip;
 
-	[Header("Floor & false ceiling")]
-	[SerializeField] private float ceilingHeight = 2.2f;  // false ceiling this far above the detected floor (m): the real one is out of reach
-	[SerializeField] private float ceilingWidth = 4f;     // width of the glowing ceiling marker (m)
-	[SerializeField] private Transform ceilingMarker;      // shiny quad placed at the false ceiling
+	[Header("Floor & Ceiling")]
+	[SerializeField] private Transform ceilingMarker;
+	[SerializeField] private float ceilingHeight = 2.2f;
+	[SerializeField] private float ceilingWidth = 4f;
 
 	// Paddle split into segments, bottom to top. The segment hit fixes the outgoing angle (degrees off straight-back),
 	// whatever the incoming angle was. Centre segments return straight back. Angle values are my approximation.
@@ -21,11 +22,10 @@ public class PongField : MonoBehaviour
 	[SerializeField] private Vector2 allowedCamDist = new(1.5f, 2.5f);
 	[SerializeField] private float[] segmentAngles = { -60f, -40f, -20f, 0f, 0f, 20f, 40f, 60f };
 	[SerializeField] private int[] speedUpHits = { 4, 12 };  	// volleys where the arcade sped the ball up
-	[SerializeField] private float speedUpFactor = 1.3f;     	// speed multiplier at each of those volwleys
+	[SerializeField] private float speedUpFactor = 1.3f;     	// speed multiplier at each of those volleys
 	[SerializeField] private float angleBoost = 1.15f;        	// return angles also widen at those volleys
 	[SerializeField] private float hitSpeedUp = 0.075f;
 	[SerializeField] private float AISpeed = 1.2f;
-	[SerializeField, Range(0f, 1f)] private float AIAimError = 0.8f;   // AI aims off the ball by up to this fraction of its paddle half-height
 	[SerializeField] private float hitOffset = 0.4f;
 	[SerializeField] private float followSpeed = 2f;
 
@@ -33,14 +33,14 @@ public class PongField : MonoBehaviour
 	private Transform camTrans;
 	private Paddle plrPaddle, AIPaddle;
 	private AudioSource audioSource;
-	
 	private PongBall ball;
-	private float serveTimer;
+	private FloorDetector floorDetector;
+
 	private float currBallSpeed = 1.5f;
 	private float angleScale = 1f;
-	private FloorDetector floorDetector;
-	private float floorY, ceilingY;   	// in field space: y = 0 is the poster's centre
-	private float AIAimOffset;   		// current AI aim error, re-rolled after each player return (not every frame)
+	private float floorY, ceilingY; // in field space: y = 0 is the poster's centre
+	private float serveTimer;
+	private float AIAimOffset;
 
 	private void Awake()
 	{
@@ -75,28 +75,28 @@ public class PongField : MonoBehaviour
 		game.StopGame();
 	}
 
-	// Floor from AR plane detection, ceiling a fixed height above it. Snapshot at the start so plane refinements don't move the play space.
 	private void SetBounds()
 	{
 		// world floor height -> the field's own vertical axis (identical unless the poster is tilted)
-		floorY = (floorDetector.FloorY - field.position.y) / Mathf.Max(field.up.y, 0.1f);
+		floorY = (floorDetector.FloorWorldY - field.position.y) / Mathf.Max(field.up.y, 0.1f);
 		ceilingY = floorY + ceilingHeight;
-
 		if (ceilingMarker == null) return;
-		float length = allowedCamDist.y + 0.5f;   // from the wall to a bit past the farthest the player can stand
+
+		// from the wall to a bit past the farthest the player can stand, facing down
+		float length = allowedCamDist.y + 0.5f;
 		ceilingMarker.localPosition = new Vector3(0f, ceilingY, length * 0.5f);
-		ceilingMarker.localRotation = Quaternion.Euler(90f, 0f, 0f);   // lies flat, facing down
+		ceilingMarker.localRotation = Quaternion.Euler(90f, 0f, 0f);
 		ceilingMarker.localScale = new Vector3(ceilingWidth, length, 1f);
 	}
 
-	// Snapshot the image's pose (it is stationary), so tracking jitter doesn't shake the game.
 	private void PlaceOnWall(Transform image)
 	{
+		// do snapshot the image's pose (it is stationary)
 		// image normal is its +Y; flip it towards the player
 		Vector3 normal = image.up;
 		if (Vector3.Dot(normal, camTrans.position - image.position) < 0f) normal = -normal;
 
-		// take "up" from the world so a tilted poster still plays level
+		// up independent from image rotation
 		Vector3 up = Vector3.ProjectOnPlane(Vector3.up, normal);
 		if (up.sqrMagnitude < 1e-4f) up = Vector3.ProjectOnPlane(image.forward, normal);
 
@@ -137,8 +137,8 @@ public class PongField : MonoBehaviour
 
 		if (game.Paused) return;
 
+		// ball & paddle movement
 		float hitPlaneZ = cameraPos.z - hitOffset;
-
 		Vector3 ballPos = ball.transform.localPosition;
 		ballPos.x = Mathf.MoveTowards(ballPos.x, cameraPos.x, followSpeed * deltaTime);
 
@@ -152,13 +152,14 @@ public class PongField : MonoBehaviour
 			return;
 		}
 
+		// try bounce ball
 		Vector3 ballVelocity = ball.Velocity;
 		ballPos += ballVelocity * deltaTime;
 
 		BounceVertical(ref ballPos, ref ballVelocity);
 		BounceAI(ref ballPos, ref ballVelocity);
 
-		// try player hit
+		// try player hit & detect failing
 		bool reachedPlayer = ballVelocity.z > 0f && ballPos.z + ball.Radius >= hitPlaneZ;
 		if (reachedPlayer && !TryReturnBall(ref ballPos, ref ballVelocity, playerY))
 		{
@@ -197,7 +198,6 @@ public class PongField : MonoBehaviour
 		}
 	}
 
-	// AI side. If the AI paddle is there it returns the ball by segment, same as the player; if it missed, the wall still returns it
 	private void BounceAI(ref Vector3 ballPos, ref Vector3 ballVelocity)
 	{
 		float radius = ball.Radius;
@@ -217,7 +217,6 @@ public class PongField : MonoBehaviour
 		}
 	}
 
-	// Called once the ball reaches the player's plane. Returns false if the player missed.
 	private bool TryReturnBall(ref Vector3 ballPos, ref Vector3 ballVel, float playerY)
 	{
 		float hitOffset = ballPos.y - playerY; // how far off the paddle's centre the ball landed
@@ -233,17 +232,15 @@ public class PongField : MonoBehaviour
 			angleScale *= angleBoost;
 		}
 		currBallSpeed = Mathf.Min(currBallSpeed + hitSpeedUp, 6);
-
-		// no position snap: the ball turns around where it is, so it never jumps (and never ends up nearer the camera than it was)
 		ballVel = SegmentReturn(hitOffset, -1f);
+
 		return true;
 	}
 
-	// Without an offset the AI tracks the ball exactly, so a centre hit gives an endless straight volley.
-	// Rolled once per volley: re-rolling every frame makes the target jump around and the paddle stutters.
+	// randomisation to prevent hitting perfectly horizontally forever
 	private void RollAIAimOffset()
 	{
-		AIAimOffset = Random.Range(-1f, 1f) * AIAimError * Paddle.HalfHeight;
+		AIAimOffset = Random.Range(-1f, 1f) * Paddle.HalfHeight;
 	}
 
 	private void BallHit(bool plrHit)
@@ -257,7 +254,7 @@ public class PongField : MonoBehaviour
 	private Vector3 SegmentReturn(float hitOffset, float zDirection)
 	{
 		int segmentCount = segmentAngles.Length;
-		float height01 = Mathf.InverseLerp(-Paddle.HalfHeight, Paddle.HalfHeight, hitOffset); // 0 = bottom edge, 1 = top edge
+		float height01 = Mathf.InverseLerp(-Paddle.HalfHeight, Paddle.HalfHeight, hitOffset); // 0 = bottom, 1 = top
 		int segment = Mathf.Clamp(Mathf.FloorToInt(height01 * segmentCount), 0, segmentCount - 1);
 		float angle = Mathf.Clamp(segmentAngles[segment] * angleScale, -75f, 75f) * Mathf.Deg2Rad;
 		

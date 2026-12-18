@@ -5,6 +5,9 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Handles all game UI, and also the intro.
+/// </summary>
 public class UI : MonoBehaviour
 {
 	public const string FOCUS_STATUS = "focus your camera on -->";
@@ -15,18 +18,13 @@ public class UI : MonoBehaviour
 	[SerializeField] private Image PongImage;
 
 	[SerializeField] private GameObject Gameplay;
-	[SerializeField] private GameObject Intro; // has children of numbers
+	[SerializeField] private GameObject Intro;
 	private TextMeshProUGUI[] IntroTexts;
 
 	private void Awake()
 	{
+		// has children of numbers in order
 		IntroTexts = Intro.GetComponentsInChildren<TextMeshProUGUI>();
-	}
-
-	public void GameStateChanged(bool playing)
-	{
-		Ring.enabled = playing;
-		Hits.text = playing ? "0" : "";
 	}
 
 	public IEnumerator PlayIntro()
@@ -41,6 +39,7 @@ public class UI : MonoBehaviour
 
 		foreach (var text in IntroTexts)
 		{
+			// wait for tap/click
 			text.DOColor(Color.white, 0.25f);
 			yield return new WaitUntil(() => Pointer.current != null && Pointer.current.press.wasPressedThisFrame);
 
@@ -50,6 +49,12 @@ public class UI : MonoBehaviour
 		
 		Gameplay.SetActive(true);
 		Intro.SetActive(false);
+	}
+
+	public void UpdatePlaying(bool playing)
+	{
+		Ring.enabled = playing;
+		Hits.text = playing ? "0" : "";
 	}
 
 	public void UpdateStatus(string status)

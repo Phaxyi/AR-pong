@@ -1,9 +1,10 @@
-// enabled by Game.cs
-
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
+/// <summary>
+/// Handles image detection. Enabled by Game.cs
+/// </summary>
 public class ImageHandler : MonoBehaviour
 {
 	public ARTrackedImage TrackedImage { get; private set; }
@@ -21,7 +22,7 @@ public class ImageHandler : MonoBehaviour
 	{
 		imageManager.trackablesChanged.AddListener(OnImageChanged);
 
-		// events only fire on changes, so pick up an image that is already tracked (e.g. when restarting after a miss)
+		// use already-tracked image if any
 		foreach (var image in imageManager.trackables) Evaluate(image);
 	}
 
