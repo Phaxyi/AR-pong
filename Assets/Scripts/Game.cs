@@ -37,9 +37,10 @@ public class Game : MonoBehaviour
 		readyStates.Add(floorDetector, false);
 	}
 
-	private void Start()
+	private IEnumerator Start()
 	{
 		UI.GameStateChanged(false); // init
+		yield return UI.PlayIntro();
 		PrepareGame();
 	}
 

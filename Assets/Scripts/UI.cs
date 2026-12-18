@@ -1,7 +1,9 @@
+using System.Collections;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 public class UI : MonoBehaviour
 {
@@ -12,10 +14,42 @@ public class UI : MonoBehaviour
 	[SerializeField] private Image Ring;
 	[SerializeField] private Image PongImage;
 
+	[SerializeField] private GameObject Gameplay;
+	[SerializeField] private GameObject Intro; // has children of numbers
+	private TextMeshProUGUI[] IntroTexts;
+
+	private void Awake()
+	{
+		IntroTexts = Intro.GetComponentsInChildren<TextMeshProUGUI>();
+	}
+
 	public void GameStateChanged(bool playing)
 	{
 		Ring.enabled = playing;
-		Hits.text = playing ? "hits: 0" : "";
+		Hits.text = playing ? "0" : "";
+	}
+
+	public IEnumerator PlayIntro()
+	{
+		Gameplay.SetActive(false);
+		Intro.SetActive(true);
+
+		foreach (var text in IntroTexts)
+		{
+			text.color = new Color(1, 1, 1, 0);
+		}
+
+		foreach (var text in IntroTexts)
+		{
+			text.DOColor(Color.white, 0.25f);
+			yield return new WaitUntil(() => Pointer.current != null && Pointer.current.press.wasPressedThisFrame);
+
+			text.DOColor(new Color(1, 1, 1, 0), 0.25f);
+			yield return new WaitForSeconds(0.25f);
+		}
+		
+		Gameplay.SetActive(true);
+		Intro.SetActive(false);
 	}
 
 	public void UpdateStatus(string status)
@@ -26,7 +60,7 @@ public class UI : MonoBehaviour
 
 	public void UpdateHits(int hits)
 	{
-		Hits.text = "hits: " + hits;
+		Hits.text = hits.ToString();
 
 		// green flashes
 		DOTween.Kill(Hits);
