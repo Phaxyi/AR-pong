@@ -37,7 +37,11 @@ public class Game : MonoBehaviour
 		readyStates.Add(floorDetector, false);
 	}
 
-	private void Start() => PrepareGame();
+	private void Start()
+	{
+		UI.GameStateChanged(false); // init
+		PrepareGame();
+	}
 
 	public void BallHit(bool plrHit)
 	{
@@ -49,7 +53,7 @@ public class Game : MonoBehaviour
 
 	private void PrepareGame()
 	{
-		UI.UpdateStatus("focus on pong image!");
+		UI.UpdateStatus(UI.FOCUS_STATUS);
 
 		readyChanged = (script, isReady) =>
 		{
@@ -65,7 +69,7 @@ public class Game : MonoBehaviour
 			else if (Running)
 			{
 				// technically don't need to pause since field saves the pose beforehand
-				// PauseGame(!allReady, true, "focus on pong image!");
+				// PauseGame(!allReady, true, UI.FOCUS_STATUS);
 			}
 		};
 

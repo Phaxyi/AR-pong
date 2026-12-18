@@ -5,9 +5,12 @@ using UnityEngine.UI;
 
 public class UI : MonoBehaviour
 {
+	public const string FOCUS_STATUS = "focus your camera on -->";
+
 	[SerializeField] private TextMeshProUGUI Status;
 	[SerializeField] private TextMeshProUGUI Hits;
 	[SerializeField] private Image Ring;
+	[SerializeField] private Image PongImage;
 
 	public void GameStateChanged(bool playing)
 	{
@@ -18,6 +21,7 @@ public class UI : MonoBehaviour
 	public void UpdateStatus(string status)
 	{
 		Status.text = status;
+		PongImage.enabled = status == FOCUS_STATUS;
 	}
 
 	public void UpdateHits(int hits)
